@@ -4,6 +4,12 @@ Newest first. Each entry is a Release.
 
 <!-- new entries go here -->
 
+## 23.2-20261127d (2026-11-27, test build)
+
+- Apps see the pen as a pen, so Sketchbook's Pen Mode works: the pen draws and fingers pan and zoom.
+- Quick pen taps leave a mark.
+- The Updater checks this repo for new builds (Settings, System, Updates). From 23.2-20261127b, install this one with Local update.
+
 ## 23.2-20261127b (2026-11-27)
 
 - LineageOS 23.2, Android 16, security patch 2026-11-01.
