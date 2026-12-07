@@ -4,6 +4,15 @@ Newest first. Each entry is a Release.
 
 <!-- new entries go here -->
 
+## 23.2-20261207a (2026-12-07)
+
+- LineageOS December security fixes (frameworks, media, NFC, cell broadcast, MediaProvider, Telephony). The security patch date still says 2026-11-01, as LineageOS hasn't changed it yet.
+- Chromium WebView 158.0.8127.92.
+- Settings, Sound, Call audio: earpiece volume up to +10 dB and call mic level from -9 to +6 dB.
+- The phone warns after it starts if the two slots have different modem firmware, which leaves the cameras black and video stuttering. The install steps now copy it across (step 6).
+- Already installed? While your cameras work, reboot to recovery and sideload copy-partitions (install step 6) once before this update. It copies the running slot to the other one, and the update then replaces everything there but the modem firmware.
+- Magisk's Install to inactive slot works once you're on this build. Coming from 20261127b or d, patch boot.img by hand one last time.
+
 ## 23.2-20261127d (2026-11-27, test build)
 
 - Apps see the pen as a pen, so Sketchbook's Pen Mode works: the pen draws and fingers pan and zoom.

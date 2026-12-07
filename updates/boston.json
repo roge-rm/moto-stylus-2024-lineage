@@ -1,5 +1,20 @@
 [
   {
+    "datetime": 1796653689,
+    "files": [
+      {
+        "filename": "lineage-23.2-20261207a-UNOFFICIAL-boston-signed.zip",
+        "os_patch_level": "2026-11-01",
+        "os_sdk_level": 36,
+        "sha256": "501c819c176485c9eb1259f38564075bba633e1a08116d5eeceade9bdd0b62d3",
+        "size": 1340496370,
+        "url": "https://github.com/roge-rm/moto-stylus-2024-lineage/releases/download/23.2-20261207a/lineage-23.2-20261207a-UNOFFICIAL-boston-signed.zip"
+      }
+    ],
+    "type": "unofficial",
+    "version": "23.2"
+  },
+  {
     "datetime": 1795793074,
     "files": [
       {

@@ -26,9 +26,10 @@ Tested on my own phone, an XT2419-1 in Canada.
 | 60, 90 and 120 Hz | Works |
 | Charging and sleep | Works, about 0.3% an hour overnight with the screen off |
 | Encryption | Works |
-| Updates (Local update in the Updater) | Works |
+| Updates (the Updater downloads them, or Local update) | Works |
 | Stylus: drawing, pen pulled out, palm rejection | Works |
-| Stylus as a pen in apps | Not yet: apps see the pen as a finger, so Pen Mode in apps like Sketchbook doesn't work. Fix in progress |
+| Stylus as a pen in apps (Sketchbook's Pen Mode) | Works |
+| Earpiece volume and call mic level (Settings, Sound, Call audio) | Works |
 | Play Integrity | Fails (unlocked bootloader). Google sign-in and the Play Store work |
 
 Let me know what works and what doesn't by opening an issue here.
@@ -36,7 +37,7 @@ Let me know what works and what doesn't by opening an issue here.
 ## What it runs on
 
 - The Moto G Stylus 5G (2024), XT2419-1, with the bootloader unlocked.
-- Motorola's stock Android 15 firmware V1UBS35H.97-24-22. If your phone is on an older one, update it first. The build carries the -22 radio firmware.
+- Motorola's stock Android 15 firmware V1UBS35H.97-24-22. If your phone is on an older one, update it first. The build carries most of the -22 radio firmware, but not the modem partition, which also holds the camera and GPU firmware. Install step 6 copies it to the other slot.
 
 ## What to download
 
@@ -65,16 +66,19 @@ The install erases everything on the phone. Copy off what you want to keep first
 3. In recovery, pick Factory reset, then Format data / factory reset.
 4. Pick Apply update, Apply from ADB, then run `adb sideload lineage-VERSION-UNOFFICIAL-boston-signed.zip`. The computer may stop at 47%; check the phone says it installed.
 5. When it asks to reboot to recovery to install add-ons, pick Yes. The phone is now on slot a.
-6. To add Google apps, pick Apply update, Apply from ADB again and sideload the MindTheGapps zip. Answer Yes when it says the signature check failed.
-7. Reboot system now. The first start takes a few minutes.
+6. Copy slot a's firmware to slot b: pick Apply update, Apply from ADB and sideload LineageOS's [copy-partitions-20220613-signed.zip](https://mirrorbits.lineageos.org/tools/copy-partitions-20220613-signed.zip) (sha256 `92f03b54dc029e9ca2d68858c14b649974838d73fdb006f9a07a503f2eddd2cd`). Answer Yes to "Install anyway?". Only do this here, while recovery runs on slot a. Without it, slot b keeps whatever modem firmware it had, and after your next update the cameras can stay black and video can stutter.
+7. To add Google apps, pick Apply update, Apply from ADB again and sideload the MindTheGapps zip. Answer Yes when it says the signature check failed.
+8. Reboot system now. The first start takes a few minutes.
 
 ## Updates
 
-Copy the new ROM zip to the phone, then in Settings, System, Updates, use the menu's Local update and pick it. Updates keep your apps and data, and install to the other slot.
+Settings, System, Updates finds new builds from here and downloads them. You can also copy the ROM zip to the phone and use the menu's Local update. Updates keep your apps and data, and install to the other slot.
+
+If the two slots have different modem firmware, the phone shows a "Firmware differs between slots" notification after it starts. Copy the firmware across as in install step 6, from recovery on the slot that works.
 
 ## Magisk
 
-Magisk patches boot (the phone doesn't use init_boot). Magisk 31.1 breaks the image's AVB footer and the bootloader refuses it with "Preflash validation failed", so the footer needs fixing after patching:
+Magisk patches boot (the phone doesn't use init_boot). For the first install, Magisk 31.1 breaks the image's AVB footer and the bootloader refuses it with "Preflash validation failed", so the footer needs fixing after patching:
 
 1. Copy the Release's `boot.img` to the phone. In Magisk, Install, Select and Patch a File, and pick it.
 2. Copy the `magisk_patched-*.img` back and fix it with `tools/fix-magisk-boot-footer.sh` from here. It needs `avbtool.py` from AOSP's external/avb:
@@ -83,7 +87,7 @@ Magisk patches boot (the phone doesn't use init_boot). Magisk 31.1 breaks the im
    ```
 3. `adb reboot bootloader`, then `fastboot flash boot_a magisk_fixed.img` (use the slot `fastboot getvar current-slot` shows) and `fastboot reboot`.
 
-Magisk's Install to inactive slot doesn't work on this phone, since it picks the empty init_boot. After an update, do the steps above with the new Release's boot.img before or after rebooting into it.
+After that, keep root through updates with Magisk's Install, Install to inactive slot (after OTA), once the update has installed and before you reboot. This needs the running build to be 23.2-20261207a or newer, since Magisk checks the running kernel. Coming from 23.2-20261127b or d, patch the new boot.img by hand as above one last time.
 
 ## Go back to stock
 
