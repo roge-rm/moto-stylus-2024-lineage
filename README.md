@@ -76,18 +76,29 @@ Settings, System, Updates finds new builds from here and downloads them. You can
 
 If the two slots have different modem firmware, the phone shows a "Firmware differs between slots" notification after it starts. Copy the firmware across as in install step 6, from recovery on the slot that works.
 
-## Magisk
+## Root
 
-Magisk patches boot (the phone doesn't use init_boot). For the first install, Magisk 31.1 breaks the image's AVB footer and the bootloader refuses it with "Preflash validation failed", so the footer needs fixing after patching:
+The kernel has [KernelSU-Next](https://github.com/KernelSU-Next/KernelSU-Next) v3.4.2 and SUSFS v2.3.0 built in, from 23.2-20261216b. Root does nothing until you install the manager, [KernelSU_Next_v3.4.2_33355-release.apk](https://github.com/KernelSU-Next/KernelSU-Next/releases/download/v3.4.2/KernelSU_Next_v3.4.2_33355-release.apk). It should show the kernel as working. Updates keep root, with no extra step.
 
-1. Copy the Release's `boot.img` to the phone. In Magisk, Install, Select and Patch a File, and pick it.
-2. Copy the `magisk_patched-*.img` back and fix it with `tools/fix-magisk-boot-footer.sh` from here. It needs `avbtool.py` from AOSP's external/avb:
-   ```sh
-   AVBTOOL=path/to/avbtool.py tools/fix-magisk-boot-footer.sh boot.img magisk_patched-XXXX.img magisk_fixed.img
-   ```
-3. `adb reboot bootloader`, then `fastboot flash boot_a magisk_fixed.img` (use the slot `fastboot getvar current-slot` shows) and `fastboot reboot`.
+KernelSU-Next 3.x mounts nothing from a module's `system/` folder without a metamodule, so install one first. I use meta-magic_mount-rs and leave its `umount` setting off. SUSFS needs its module (sidex15's susfs4ksu-module); leave the manager's SUSFS LKM autoload off, as SUSFS is in the kernel. KernelSU has no Zygisk of its own, so if your modules need it, install Zygisk Next.
 
-After that, keep root through updates with Magisk's Install, Install to inactive slot (after OTA), once the update has installed and before you reboot. This needs the running build to be 23.2-20261207a or newer, since Magisk checks the running kernel. Coming from 23.2-20261127b or d, patch the new boot.img by hand as above one last time.
+Apps a module installs, and your launcher, need Umount modules turned off: in the manager, Superuser, the app, Umount modules off. Otherwise the app can't read the module's files, and a launcher shows the package name with no icon.
+
+## Moving from Magisk
+
+1. Copy `/data/adb` off the phone as root, so you can get your modules and their settings back.
+2. In Magisk, Uninstall, Complete uninstall. It restores the stock boot and reboots.
+3. Update to 23.2-20261216b or later with Local update, and reboot. Don't press Magisk's inactive slot button.
+4. Install the manager, then a metamodule, then the SUSFS module, then Zygisk Next if your modules need it, as above.
+5. Install your modules again. For the apps they install and for your launcher, turn off Umount modules in the manager.
+6. Give root to the apps that had it. Apps without a grant don't see root.
+
+The other slot keeps its old build, without root after the uninstall, until your next update.
+
+Still on Magisk with an older build? `tools/fix-magisk-boot-footer.sh` fixes the AVB footer of a Magisk-patched boot.img, which Magisk 31.1 breaks and the bootloader then refuses with "Preflash validation failed". Run it with `avbtool.py` from AOSP's external/avb:
+```sh
+AVBTOOL=path/to/avbtool.py tools/fix-magisk-boot-footer.sh boot.img magisk_patched-XXXX.img magisk_fixed.img
+```
 
 ## Go back to stock
 

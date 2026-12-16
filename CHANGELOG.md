@@ -4,6 +4,14 @@ Newest first. Each entry is a Release.
 
 <!-- new entries go here -->
 
+## 23.2-20261216b (2026-12-16)
+
+- KernelSU-Next v3.4.2 and SUSFS v2.3.0 are built into the kernel and replace Magisk. Install the manager to get root. If you are on Magisk, see "Moving from Magisk" in the README first.
+- Security patch 2026-12-01.
+- Chromium WebView 159.0.8154.80.
+- CA certificate updates (the Chunghwa and NetLock CAs are removed).
+- Translation updates.
+
 ## 23.2-20261207a (2026-12-07)
 
 - LineageOS December security fixes (frameworks, media, NFC, cell broadcast, MediaProvider, Telephony). The security patch date still says 2026-11-01, as LineageOS hasn't changed it yet.
